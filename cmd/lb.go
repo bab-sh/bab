@@ -140,7 +140,7 @@ func (c *CLI) runLazyBab() error {
 	}
 
 	// --- Write (merges with existing content, does not rewrite) ---
-	if err := os.WriteFile(babfilePath, yamlOut, 0o644); err != nil {
+	if err := os.WriteFile(babfilePath, yamlOut, 0o600); err != nil {
 		return fmt.Errorf("error writing '%s': %w", babfilePath, err)
 	}
 
