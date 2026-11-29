@@ -89,6 +89,8 @@ func (c *CLI) buildCommand() *cobra.Command {
 
 	cmd.CompletionOptions.DisableDefaultCmd = true
 
+	cmd.AddCommand(c.newLazyBabCommand())
+
 	cmd.PersistentFlags().BoolVarP(&c.verbose, "verbose", "v", false, "Enable verbose output")
 	cmd.PersistentFlags().BoolVarP(&c.dryRun, "dry-run", "n", false, "Show commands without executing")
 	cmd.PersistentFlags().StringVarP(&c.babfile, "babfile", "b", "", "Path to Babfile")
@@ -118,4 +120,19 @@ func (c *CLI) run(cmd *cobra.Command, args []string) error {
 func (c *CLI) runTask(taskName string) error {
 	r := runner.New(c.dryRun, c.babfile)
 	return r.Run(c.ctx, taskName)
+}
+
+func (c *CLI) newLazyBabCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   lbCmdName,
+		Short: "LazyBab — interactive task setup wizard",
+		Long: `LazyBab guides you through an interactive setup to create tasks for your Babfile.yml.
+You will be asked for task names, commands, and optional directories.
+
+Example:
+  bab lb`,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return c.runLazyBab()
+		},
+	}
 }
